@@ -67,7 +67,7 @@ internal sealed partial class PuzzleTabViewItem : TabViewItem, ITabItem, ISessio
 
             tab.UpdateTabHeader();
 
-            Button? closeButton = tab.FindChild<Button>("CloseButton");
+            Button? closeButton = tab.FindChild(typeof(Button), "CloseButton") as Button;
             Debug.Assert(closeButton is not null);
 
             if (closeButton is not null)

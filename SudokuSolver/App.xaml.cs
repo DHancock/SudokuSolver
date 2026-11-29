@@ -9,9 +9,7 @@ using DispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue;
 [assembly: GeneratedWinRTExposedExternalType(typeof(OverlappedPresenter))]
 [assembly: GeneratedWinRTExposedExternalType(typeof(Thickness))]
 [assembly: GeneratedWinRTExposedExternalType(typeof(MenuFlyout))]
-[assembly: GeneratedWinRTExposedExternalType(typeof(TabViewListView))]
 [assembly: GeneratedWinRTExposedExternalType(typeof(MenuFlyoutPresenter))]
-[assembly: GeneratedWinRTExposedExternalType(typeof(ScrollBar))]
 [assembly: GeneratedWinRTExposedExternalType(typeof(AppBarButton))]
 [assembly: GeneratedWinRTExposedExternalType(typeof(TextCommandBarFlyout))]
 
