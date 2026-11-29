@@ -48,24 +48,27 @@ internal static class Extensions
         return new PointInt32(a.X + offset, a.Y + offset);
     }
 
-    public static T? FindChild<T>(this DependencyObject parent, string name) where T : FrameworkElement
+    public static DependencyObject? FindChild(this DependencyObject parent, Type type, string? name = null)
     {
-        int count = VisualTreeHelper.GetChildrenCount(parent);
+        Stack<DependencyObject> stack = new(16);
+        stack.Push(parent);
 
-        for (int index = 0; index < count; index++)
+        while (stack.Count > 0)
         {
-            DependencyObject child = VisualTreeHelper.GetChild(parent, index);
+            DependencyObject node = stack.Pop();
+            int count = VisualTreeHelper.GetChildrenCount(node);
 
-            if ((child is T target) && string.Equals(target.Name, name, StringComparison.Ordinal))
+            for (int index = 0; index < count; index++)
             {
-                return target;
-            }
+                DependencyObject child = VisualTreeHelper.GetChild(node, index);
 
-            T? result = child.FindChild<T>(name);
+                if ((child.GetType() == type) &&
+                    ((name is null) || ((child is FrameworkElement fe) && string.Equals(fe.Name, name))))
+                {
+                    return child;
+                }
 
-            if (result is not null)
-            {
-                return result;
+                stack.Push(child);
             }
         }
 

@@ -576,7 +576,7 @@ internal sealed partial class MainWindow : Window, ISession
     {
         TabView tv = (TabView)sender;
 
-        TabViewListView? tvlv = tv.FindChild<TabViewListView>("TabListView");
+        TabViewListView? tvlv = tv.FindChild(typeof(TabViewListView), "TabListView") as TabViewListView;
         Debug.Assert(tvlv is not null);
 
         // remove the delay displaying new tab headers

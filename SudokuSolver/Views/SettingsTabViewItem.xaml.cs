@@ -41,7 +41,7 @@ internal sealed partial class SettingsTabViewItem : TabViewItem, ITabItem, ISess
             tab.Loaded -= SettingsTabViewItem_Loaded;
             tab.AdjustLayout(tab.ActualSize.X);
 
-            Button? closeButton = tab.FindChild<Button>("CloseButton");
+            Button? closeButton = tab.FindChild(typeof(Button), "CloseButton") as Button;
             Debug.Assert(closeButton is not null);
 
             if (closeButton is not null)
@@ -262,7 +262,7 @@ internal sealed partial class SettingsTabViewItem : TabViewItem, ITabItem, ISess
         {
             topClip = Utils.GetOffsetFromXamlRoot(RootScrollViewer).Y;
 
-            ScrollBar? vScrollBar = RootScrollViewer.FindChild<ScrollBar>("VerticalScrollBar");
+            ScrollBar? vScrollBar = RootScrollViewer.FindChild(typeof(ScrollBar), "VerticalScrollBar") as ScrollBar;
             Debug.Assert(vScrollBar is not null);
 
             if (vScrollBar is not null)
