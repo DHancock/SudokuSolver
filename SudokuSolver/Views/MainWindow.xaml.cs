@@ -10,10 +10,9 @@ internal sealed partial class MainWindow : Window, ISession
 {
     private const string cDataIdentifier = "SudokuSolverId";
     private const string cProcessId = "pId";
-
     public bool IsActive { get; private set; } = true;
-
     private PrintHelper? printHelper;
+    private TabViewListView? tabViewListView;
 
     public MainWindow(WindowState windowState, RectInt32 bounds) : this()
     {
@@ -54,8 +53,6 @@ internal sealed partial class MainWindow : Window, ISession
         Tabs.TabStripDrop += Tabs_TabStripDrop;
         Tabs.TabDragStarting += Tabs_TabDragStarting;
         Tabs.TabDragCompleted += Tabs_TabDragCompleted;
-        Tabs.SelectionChanged += Tabs_SelectionChanged;
-        Tabs.Loaded += Tabs_Loaded;
     }
 
     private void LayoutRoot_ProcessKeyboardAccelerators(UIElement sender, ProcessKeyboardAcceleratorEventArgs args)
@@ -461,11 +458,18 @@ internal sealed partial class MainWindow : Window, ISession
         }
     }
 
-    private static void Tabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void Tabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if ((e.AddedItems.Count == 1) &&  (e.AddedItems[0] is PuzzleTabViewItem puzzle))
+        if (e.AddedItems.Count == 1)
         {
-            puzzle.FocusSelectedCell();
+            // work around for https://github.com/microsoft/microsoft-ui-xaml/issues/13930
+            // selecting an unrealised tab by adding a new tab or from the jump list fails to scroll it into view
+            tabViewListView?.ScrollIntoView(e.AddedItems[0]);
+
+            if (e.AddedItems[0] is PuzzleTabViewItem puzzle)
+            {
+                puzzle.FocusSelectedCell();
+            }
         }
     }
 
@@ -572,15 +576,13 @@ internal sealed partial class MainWindow : Window, ISession
         }
     }
 
-    private static void Tabs_Loaded(object sender, RoutedEventArgs e)
+    private void Tabs_Loaded(object sender, RoutedEventArgs e)
     {
-        TabView tv = (TabView)sender;
-
-        TabViewListView? tvlv = tv.FindChild(typeof(TabViewListView), "TabListView") as TabViewListView;
-        Debug.Assert(tvlv is not null);
+        tabViewListView = Tabs.FindChild(typeof(TabViewListView)) as TabViewListView;
+        Debug.Assert(tabViewListView is not null);
 
         // remove the delay displaying new tab headers
-        tvlv?.ItemContainerTransitions.Clear();
+        tabViewListView?.ItemContainerTransitions.Clear();
     }
 
     internal bool AttemptSwitchToForeground()
@@ -815,16 +817,18 @@ internal sealed partial class MainWindow : Window, ISession
         }
     }
 
-    private bool ContainsHeader(string newText)
-    {
-        return Tabs.TabItems.Any(x => ((ITabItem)x).HeaderText.Equals(newText, StringComparison.OrdinalIgnoreCase));
-    }
-
     public string MakeUniqueHeaderText()
     {
+        HashSet<string> headers = new HashSet<string>(Tabs.TabItems.Count);
+
+        foreach(object header in Tabs.TabItems)
+        {
+            headers.Add(((ITabItem)header).HeaderText);
+        }
+
         string basePart = App.Instance.ResourceLoader.GetString("Untitled");
 
-        if (ContainsHeader(basePart))
+        if (headers.Contains(basePart))
         {
             string pattern;
 
@@ -837,11 +841,11 @@ internal sealed partial class MainWindow : Window, ISession
                 pattern = "({1}) {0}";
             }
 
-            for (int count = 1; count < 25; count++)
+            for (int count = 1; count < 250; count++)
             {
                 string title = string.Format(pattern, basePart, count.ToString());
 
-                if (!ContainsHeader(title))
+                if (!headers.Contains(title))
                 {
                     return title;
                 }

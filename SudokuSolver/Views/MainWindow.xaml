@@ -19,6 +19,8 @@
             TabItemsChanged="Tabs_TabItemsChanged"
             TabDroppedOutside="Tabs_TabDroppedOutside"
             TabStripDrop="Tabs_TabStripDrop"
+            Loaded="Tabs_Loaded"
+            SelectionChanged="Tabs_SelectionChanged"
             TabWidthMode="SizeToContent">
 
             <TabView.KeyboardAccelerators>
